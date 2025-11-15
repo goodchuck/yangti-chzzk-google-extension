@@ -326,3 +326,35 @@
   font-size: 11px;
 }
 
+.chat-detector-detected-words {
+  margin-top: 8px;
+  margin-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chat-detector-detected-label {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.chat-detector-detected-words-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chat-detector-detected-word-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  background: rgba(255, 193, 7, 0.2);
+  border: 1px solid rgba(255, 193, 7, 0.4);
+  border-radius: 10px;
+  color: #ffc107;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+

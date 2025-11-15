@@ -7,6 +7,7 @@ interface DetectedUser {
   color: string;
   badges: string[];
   timestamp: number;
+  detectedWords?: string[]; // 감지된 단어들 (선택적)
 }
 
 /**
@@ -34,16 +35,32 @@ export default function ChatDetector() {
 
       const user = event.detail;
 
-      // 메시지에 감지 단어가 포함되어 있는지 확인
-      const hasDetectedWord = detectWords.some((word) =>
+      // 메시지에 감지 단어가 포함되어 있는지 확인하고, 어떤 단어들이 매칭되었는지 찾기
+      const matchedWords = detectWords.filter((word) =>
         user.message.toLowerCase().includes(word.toLowerCase())
       );
 
-      if (hasDetectedWord) {
+      if (matchedWords.length > 0) {
         setDetectedUsers((prev) => {
           const newMap = new Map(prev);
-          // 같은 닉네임이면 최신 메시지로 업데이트
-          newMap.set(user.nickname, user);
+          // 같은 닉네임이면 최신 메시지와 감지된 단어들을 업데이트
+          const existingUser = newMap.get(user.nickname);
+          if (existingUser) {
+            // 기존 감지된 단어들과 새로운 단어들을 합치기 (중복 제거)
+            const existingWords = existingUser.detectedWords || [];
+            const allDetectedWords = [
+              ...new Set([...existingWords, ...matchedWords]),
+            ];
+            newMap.set(user.nickname, {
+              ...user,
+              detectedWords: allDetectedWords,
+            });
+          } else {
+            newMap.set(user.nickname, {
+              ...user,
+              detectedWords: matchedWords,
+            });
+          }
           return newMap;
         });
       }
@@ -319,6 +336,23 @@ export default function ChatDetector() {
                       <div className="chat-detector-user-message">
                         {user.message}
                       </div>
+                      {user.detectedWords && user.detectedWords.length > 0 && (
+                        <div className="chat-detector-detected-words">
+                          <span className="chat-detector-detected-label">
+                            감지 단어:
+                          </span>
+                          <div className="chat-detector-detected-words-list">
+                            {user.detectedWords.map((word, wordIndex) => (
+                              <span
+                                key={wordIndex}
+                                className="chat-detector-detected-word-badge"
+                              >
+                                {word}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                       <div className="chat-detector-user-time">
                         {new Date(user.timestamp).toLocaleTimeString()}
                       </div>

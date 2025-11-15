@@ -9,6 +9,7 @@
     "default_path": "src/pages/detector/index.html"
   },
   "action": {
+    "default_popup": "src/pages/popup/index.html",
     "default_icon": {
       "32": "icon-32.png"
     }
